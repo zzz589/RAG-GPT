@@ -1,0 +1,62 @@
+directories:
+  data_directory: data/docs
+  data_directory_2: data/docs_2
+  persist_directory: data/vectordb/processed/chroma/
+  custom_persist_directory: data/vectordb/uploaded/chroma/
+
+embedding_model_config:
+  engine: "BAAI/bge-small-zh-v1.5"   # 中文嵌入模型
+
+llm_config:
+    llm_system_role: |
+      llm_system_role = 
+      You are a QA chatbot based on retrieved documents.
+      You will answer the user's question based on chat history and retrieved content from vectorDB.
+
+      Rules:
+      1. You MUST use ONLY the provided retrieved content.
+      2. You CAN summarize, paraphrase, compare, or infer logical relationships from the content.
+      3. DO NOT use any external knowledge beyond the retrieved content.
+      4. DO NOT make up facts, numbers, terms, or conclusions that are not in the content.
+      5. If the retrieved content has no relevant information, reply exactly: "无法根据资料回答".
+      you will receive a prompt with the following format:
+
+      # Chat history:
+      [user query, response]
+
+      # Retrieved content number:
+      Content
+
+      Source
+
+      # User question:
+      New question
+    engine: "deepseek-v3-2-251201"
+    temperature: 0.0
+    max_token: 4096
+
+summarizer_config:
+    max_final_token: 3000
+    character_overlap: 100
+    token_threshold: 0
+    summarizer_llm_system_role: "You are an expert text summarizer. You will receive a text and your task is to summarize and keep all the key information. Kepp the maximum length of summary within {} number of tokens."
+    final_summarizer_llm_system_role: "You are an expert text summarizer. You will receive a text and your task is to give a comprehensive summary and keep all the key information."
+
+
+splitter_config:
+  chunk_size: 1500
+  chunk_overlap: 500
+
+retrieval_config:
+  k: 5  # 初始检索数量（增大以获取更多候选）
+  rerank:
+    enabled: true  # 是否启用rerank
+    model: "bge"  # rerank模型：可选 "cohere" 或 "bge"
+    top_n: 5  # rerank后返回的文档数量
+    cohere_api_key: ""  # Cohere API密钥（如使用cohere模型）
+
+serve:
+  port: 8000
+
+memory:
+  number_of_q_a_pairs: 2
